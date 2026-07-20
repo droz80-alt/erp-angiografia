@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ERP Angiografía · CABL</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gr:#0F6E56;--gr-dk:#085041;--gr-lt:#1D9E75;
+  --gr50:#E1F5EE;--gr100:#9FE1CB;--gr900:#04342C;
+  --bg:#fff;--sf:#F4FAF7;--sf2:#EAF5F0;
+  --bd:#C8E8DC;--bd2:#9FE1CB;
+  --tx:#0A2E22;--tx2:#3A6B58;--tx3:#6FA998;
+  --red:#E24B4A;--rbg:#FCEBEB;--rbd:#F09595;
+  --amb:#BA7517;--abg:#FAEEDA;--abd:#FAC775;
+}
+[data-theme="dark"]{
+  --gr:#1DB87A;--gr-dk:#17A06A;--gr-lt:#25D48A;
+  --gr50:#0D2E1F;--gr100:#1A4A32;--gr900:#020F09;
+  --bg:#121212;--sf:#1A1A1A;--sf2:#222222;
+  --bd:#2A2A2A;--bd2:#1DB87A;
+  --tx:#E8F5EE;--tx2:#9DC4AD;--tx3:#5A8A6A;
+  --red:#FF6B6B;--rbg:#2D1515;--rbd:#5A2222;
+  --amb:#F0A830;--abg:#2D2010;--abd:#5A4010;
+}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:var(--tx);background:var(--sf)}
+.app{display:flex;height:100vh;overflow:hidden}
+.sb{width:220px;min-width:220px;background:var(--gr900);display:flex;flex-direction:column;height:100vh}
+.sb-brand{padding:16px 18px;border-bottom:.5px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px}
+.sb-logo{width:36px;height:36px;border-radius:10px;background:var(--gr-lt);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sb-title{font-size:13.5px;font-weight:500;color:#fff}.sb-sub{font-size:11px;color:rgba(255,255,255,.45);margin-top:1px}
+.sb-sec{font-size:10px;font-weight:600;color:rgba(255,255,255,.3);letter-spacing:.08em;text-transform:uppercase;padding:14px 18px 4px}
+.nav{display:flex;align-items:center;gap:9px;padding:8px 18px;cursor:pointer;font-size:13px;color:rgba(255,255,255,.6);border-left:2.5px solid transparent;transition:all .12s;user-select:none}
+.nav:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9)}
+.nav.on{background:rgba(29,158,117,.22);color:#9FE1CB;border-left-color:#5DCAA5;font-weight:500}
+.nav i{font-size:16px;width:18px;flex-shrink:0}
+.nb{margin-left:auto;background:rgba(255,255,255,.12);color:rgba(255,255,255,.55);font-size:10px;padding:1px 7px;border-radius:10px}
+.sb-foot{margin-top:auto;padding:14px 18px;border-top:.5px solid rgba(255,255,255,.08)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:11px 22px;background:var(--bg);border-bottom:.5px solid var(--bd);flex-shrink:0}
+.tb-title{font-size:15px;font-weight:500;flex:1}
+.srch{display:flex;align-items:center;gap:7px;background:var(--sf2);border:.5px solid var(--bd);border-radius:9px;padding:0 12px;height:34px}
+.srch i{font-size:15px;color:var(--tx2)}
+.srch input{border:none;background:transparent;font-size:13px;color:var(--tx);font-family:inherit;outline:none;width:180px}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+.page{display:none}.page.on{display:block}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:0 14px;height:34px;border:.5px solid var(--bd2);border-radius:9px;background:transparent;cursor:pointer;font-size:13px;color:var(--tx);font-family:inherit;white-space:nowrap;transition:background .1s;user-select:none}
+.btn:hover{background:var(--sf2)}.btn i{font-size:15px}
+.btn.pri{background:var(--gr);color:#fff;border-color:var(--gr)}.btn.pri:hover{background:var(--gr-dk)}
+.btn.dan{background:var(--rbg);color:#791F1F;border-color:var(--rbd)}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn.grn{background:#1D6F42;color:#fff;border-color:#1D6F42}.btn.grn:hover{background:#155233}
+.ibt{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;border:.5px solid var(--bd);background:transparent;cursor:pointer;color:var(--tx2);font-size:15px;transition:all .1s}
+.ibt:hover{background:var(--sf2);color:var(--tx)}.ibt.del:hover{background:var(--rbg);color:#791F1F;border-color:var(--rbd)}
+.card{background:var(--bg);border:.5px solid var(--bd);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-ttl{font-size:11.5px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em}
+.kpi-m{background:var(--gr50);border:.5px solid var(--gr100);border-left:3px solid var(--gr);border-radius:12px;padding:14px 16px}
+.kpi-m-lbl{font-size:10.5px;font-weight:600;color:var(--gr-dk);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.kpi-m-val{font-size:22px;font-weight:500;color:var(--tx)}
+.kpi-m-sub{font-size:11.5px;color:var(--tx2);margin-top:4px}
+.kpi-ct{background:var(--bg);border:.5px solid var(--bd);border-radius:12px;padding:14px 16px}
+.sep{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
+.sep-ln{flex:1;height:.5px;background:var(--bd)}.sep-lbl{font-size:10.5px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+.tbl-w{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;padding:8px 10px;font-size:10.5px;font-weight:600;color:var(--tx2);border-bottom:.5px solid var(--bd);background:var(--sf2);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+td{padding:8px 10px;border-bottom:.5px solid var(--bd);color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+tr:last-child td{border-bottom:none}.dr:hover td{background:var(--sf2)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:500;white-space:nowrap}
+.bT{background:#EEEDFE;color:#3C3489}.bA{background:var(--gr50);color:var(--gr-dk)}
+.bAB{background:#FAECE7;color:#712B13}.bM{background:var(--abg);color:#633806}
+.bL{background:#E6F1FB;color:#0C447C}.bCA{background:var(--gr50);color:var(--gr-dk)}
+.bTD{background:var(--abg);color:#633806}.bOK{background:var(--gr50);color:var(--gr-dk)}
+.bPE{background:var(--sf2);color:var(--tx2)}.bVI{background:var(--gr50);color:var(--gr-dk)}
+.bVC{background:var(--abg);color:#633806}.bVE{background:var(--rbg);color:#791F1F}
+.alert{padding:10px 14px;border-radius:9px;font-size:13px;margin-bottom:8px}
+.aw{background:var(--abg);color:#633806;border:.5px solid var(--abd)}
+.ae{background:var(--rbg);color:#791F1F;border:.5px solid var(--rbd)}
+.as{background:var(--gr50);color:var(--gr-dk);border:.5px solid var(--gr100)}
+.frow{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.flt{padding:5px 10px;height:32px;border:.5px solid var(--bd);border-radius:8px;font-size:12.5px;background:var(--sf2);color:var(--tx);font-family:inherit;cursor:pointer}
+.pills{display:flex;gap:3px;background:var(--sf2);border:.5px solid var(--bd);border-radius:9px;padding:3px}
+.pill{padding:4px 12px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;color:var(--tx2);font-family:inherit;user-select:none}
+.pill.on{background:var(--gr);color:#fff;font-weight:500}
+.prog{height:8px;background:var(--sf2);border-radius:4px;overflow:hidden;border:.5px solid var(--bd)}
+.prog-f{height:100%;border-radius:4px;transition:width .3s}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;flex-shrink:0}
+.stat-g{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat-b{background:var(--sf2);border-radius:9px;padding:10px 14px}
+.stat-v{font-size:15px;font-weight:500}.stat-l{font-size:10.5px;color:var(--tx2);margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+.bar-item{margin-bottom:10px}
+.bar-row{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
+.hbar{height:9px;background:var(--sf2);border-radius:5px;overflow:hidden;border:.5px solid var(--bd)}
+.hbar-f{height:100%;border-radius:5px}
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+.mbg.on{display:flex}
+.modal{background:var(--bg);border-radius:14px;border:.5px solid var(--bd2);padding:24px;width:580px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.15)}
+.mhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.mttl{font-size:16px;font-weight:500}
+.fg{display:flex;flex-direction:column;gap:5px}.fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.fl{font-size:10.5px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em}
+.fi{padding:8px 10px;border:.5px solid var(--bd);border-radius:9px;font-size:13px;background:var(--sf2);color:var(--tx);font-family:inherit;width:100%}
+.fi:focus{outline:none;border-color:var(--gr-lt);box-shadow:0 0 0 2px rgba(29,158,117,.15)}
+.fi.ro{opacity:.6;pointer-events:none}.mft{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:.5px solid var(--bd)}
+.cbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;align-items:center;justify-content:center}
+.cbg.on{display:flex}.cbox{background:var(--bg);border-radius:14px;border:.5px solid var(--bd);padding:24px;width:400px;box-shadow:0 8px 40px rgba(0,0,0,.15)}
+.cc{background:var(--bg);border:.5px solid var(--bd);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.cc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;padding-top:12px;border-top:.5px solid var(--bd)}
+.cc-v{font-size:13.5px;font-weight:500}.cc-l{font-size:10.5px;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.ins-card{border:.5px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:8px;background:var(--sf)}
+
+/* SYNC STATUS BAR */
+.sync-bar{display:flex;align-items:center;gap:8px;padding:7px 22px;background:var(--sf);border-bottom:.5px solid var(--bd);font-size:12px;color:var(--tx2);flex-shrink:0}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#aaa;flex-shrink:0;transition:background .3s}
+.sync-dot.ok{background:#1D9E75}.sync-dot.loading{background:#BA7517;animation:pulse 1s infinite}
+.sync-dot.err{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+
+/* MODO OSCURO — ajustes específicos */
+[data-theme="dark"] .sb{background:#0A0A0A;border-right:.5px solid #2A2A2A}
+[data-theme="dark"] .sb-brand{border-bottom-color:rgba(255,255,255,.05)}
+[data-theme="dark"] .nav:hover{background:rgba(255,255,255,.05)}
+[data-theme="dark"] .nav.on{background:rgba(29,184,122,.15);color:#25D48A;border-left-color:#1DB87A}
+[data-theme="dark"] .topbar{background:#1A1A1A;border-bottom-color:#2A2A2A}
+[data-theme="dark"] .sync-bar{background:#161616;border-bottom-color:#2A2A2A}
+[data-theme="dark"] .card{background:#1E1E1E;border-color:#2A2A2A}
+[data-theme="dark"] .kpi-m{background:#0D2E1F;border-color:#1A4A32;border-left-color:#1DB87A}
+[data-theme="dark"] .kpi-ct{background:#1E1E1E;border-color:#2A2A2A}
+[data-theme="dark"] .cc{background:#1E1E1E;border-color:#2A2A2A}
+[data-theme="dark"] .stat-b{background:#252525}
+[data-theme="dark"] .ins-card{background:#252525;border-color:#333}
+[data-theme="dark"] th{background:#252525;border-bottom-color:#333;color:#9DC4AD}
+[data-theme="dark"] td{border-bottom-color:#2A2A2A}
+[data-theme="dark"] .dr:hover td{background:#252525}
+[data-theme="dark"] .modal{background:#1E1E1E;border-color:#1DB87A}
+[data-theme="dark"] .cbox{background:#1E1E1E;border-color:#333}
+[data-theme="dark"] .fi{background:#252525;border-color:#333;color:var(--tx)}
+[data-theme="dark"] .fi:focus{border-color:#1DB87A;box-shadow:0 0 0 2px rgba(29,184,122,.2)}
+[data-theme="dark"] .fi.ro{background:#1E1E1E}
+[data-theme="dark"] .flt{background:#252525;border-color:#333;color:var(--tx)}
+[data-theme="dark"] .srch{background:#252525;border-color:#333}
+[data-theme="dark"] .pills{background:#252525;border-color:#333}
+[data-theme="dark"] .pill.on{background:#1DB87A;color:#000}
+[data-theme="dark"] .btn{border-color:#333;color:var(--tx)}
+[data-theme="dark"] .btn:hover{background:#252525}
+[data-theme="dark"] .btn.pri{background:#1DB87A;border-color:#1DB87A;color:#000}
+[data-theme="dark"] .btn.pri:hover{background:#17A06A}
+[data-theme="dark"] .btn.grn{background:#155233;border-color:#1DB87A;color:#25D48A}
+[data-theme="dark"] .btn.dan{background:#2D1515;color:#FF6B6B;border-color:#5A2222}
+[data-theme="dark"] .ibt{border-color:#333;color:var(--tx2)}
+[data-theme="dark"] .ibt:hover{background:#252525}
+[data-theme="dark"] .ibt.del:hover{background:#2D1515;color:#FF6B6B;border-color:#5A2222}
+[data-theme="dark"] .prog{background:#252525;border-color:#333}
+[data-theme="dark"] .hbar{background:#252525;border-color:#333}
+[data-theme="dark"] .sep-ln{background:#2A2A2A}
+[data-theme="dark"] .badge.bL{background:#0C2040;color:#5BA3F5}
+[data-theme="dark"] .badge.bCA{background:#0D2E1F;color:#25D48A}
+[data-theme="dark"] .badge.bTD{background:#2D2010;color:#F0A830}
+[data-theme="dark"] .badge.bOK{background:#0D2E1F;color:#25D48A}
+[data-theme="dark"] .badge.bPE{background:#252525;color:#9DC4AD}
+[data-theme="dark"] .badge.bVI{background:#0D2E1F;color:#25D48A}
+[data-theme="dark"] .badge.bVC{background:#2D2010;color:#F0A830}
+[data-theme="dark"] .badge.bVE{background:#2D1515;color:#FF6B6B}
+[data-theme="dark"] .alert.aw{background:#2D2010;color:#F0A830;border-color:#5A4010}
+[data-theme="dark"] .alert.ae{background:#2D1515;color:#FF6B6B;border-color:#5A2222}
+[data-theme="dark"] .alert.as{background:#0D2E1F;color:#25D48A;border-color:#1A4A32}
+[data-theme="dark"] .mbg{background:rgba(0,0,0,.7)}
+[data-theme="dark"] .cbg{background:rgba(0,0,0,.7)}
+[data-theme="dark"] .sync-bar .btn{border-color:#333;color:var(--tx2)}
+
+/* Toggle button */
+.dark-toggle{width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,.08);border:none;color:#9FE1CB;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;transition:all .2s;flex-shrink:0}
+.dark-toggle:hover{background:rgba(255,255,255,.15)}
+[data-theme="dark"] .dark-toggle{color:#F0A830}
+
+/* Transición suave */
+*:not(canvas){transition:background-color .2s,border-color .2s,color .15s}
+.prog-f,.hbar-f{transition:width .3s,background-color .2s}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-brand">
+    <div class="sb-logo">🫀</div>
+    <div><div class="sb-title">ERP Angiografía</div><div class="sb-sub">Hemodinamia · CABL</div></div>
+  </div>
+  <div class="sb-sec">General</div>
+  <div class="nav on" onclick="go('dashboard',this)"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+  <div class="nav" onclick="go('consumos',this)"><i class="ti ti-list-details"></i>Consumos<span class="nb" id="nb-c">—</span></div>
+  <div class="sb-sec">Gestión</div>
+  <div class="nav" onclick="go('contratos',this)"><i class="ti ti-file-invoice"></i>Contratos<span class="nb" id="nb-ct">4</span></div>
+  <div class="nav" onclick="go('nuevo-contrato',this)"><i class="ti ti-file-plus"></i>Nuevo contrato</div>
+  <div class="nav" onclick="go('proveedores',this)"><i class="ti ti-building-store"></i>Proveedores</div>
+  <div class="sb-sec">Análisis</div>
+  <div class="nav" onclick="go('reportes',this)"><i class="ti ti-chart-bar"></i>Reportes</div>
+  <div class="sb-sec">Registros</div>
+  <div class="nav" onclick="go('licitaciones',this)"><i class="ti ti-certificate"></i>Licitaciones</div>
+  <div class="nav" onclick="go('compraagil',this)"><i class="ti ti-bolt"></i>Compra ágil</div>
+  <div class="sb-foot">
+    <div style="font-size:12px;font-weight:500;color:#9FE1CB">David</div>
+    <div style="font-size:11px;color:rgba(255,255,255,.4);margin-bottom:10px">Admin · CABL</div>
+    <div style="font-size:11px;color:rgba(255,255,255,.3)">Mercado Público · ChileCompra</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-title" id="pg-title">Dashboard general</div>
+  <div class="srch"><i class="ti ti-search"></i><input type="text" id="gq" placeholder="Buscar paciente, OC, RC..." oninput="gSearch(this.value)"></div>
+  <button class="dark-toggle" id="dark-btn" onclick="toggleDark()" title="Modo oscuro"><i class="ti ti-moon" id="dark-icon"></i></button>
+  <button class="btn pri" onclick="syncNow()" id="sync-btn"><i class="ti ti-refresh"></i>Sincronizar</button>
+  <button class="btn" onclick="doCSV()"><i class="ti ti-file-spreadsheet"></i>CSV</button>
+  <button class="btn grn" onclick="doExcel()"><i class="ti ti-table-export"></i>Excel</button>
+</div>
+
+<!-- SYNC STATUS BAR -->
+<div class="sync-bar">
+  <div class="sync-dot" id="sync-dot"></div>
+  <span id="sync-msg">Cargando datos desde Google Sheets...</span>
+  <span style="margin-left:auto;color:var(--tx3)" id="sync-time"></span>
+  <a href="https://docs.google.com/spreadsheets/d/17MYhRMzNupuMOnO1AT__KjaWOhXf0i2kW2k4BZ-TpGg/edit" target="_blank" class="btn sm" style="height:24px;font-size:11px;padding:0 8px"><i class="ti ti-external-link" style="font-size:12px"></i>Abrir planilla</a>
+</div>
+
+<div class="content">
+
+<!-- DASHBOARD -->
+<div id="pg-dashboard" class="page on">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <div>
+      <h1 style="font-size:20px;font-weight:500;margin-bottom:3px">Dashboard general</h1>
+      <p style="font-size:13px;color:var(--tx2)">Pabellón de Angiografía y Hemodinamia · CABL — datos desde Google Sheets</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <div class="pills">
+        <button class="pill on" id="pp-todos" onclick="setPer('todos')">Todo</button>
+        <button class="pill" id="pp-mes" onclick="setPer('mes')">Este mes</button>
+        <button class="pill" id="pp-30d" onclick="setPer('30d')">30 días</button>
+        <button class="pill" id="pp-90d" onclick="setPer('90d')">90 días</button>
+      </div>
+      <select class="flt" id="db-emp" onchange="renderDash()"><option value="">Todas las empresas</option><option>TERUMO</option><option>ARLAB</option><option>ABBOTT</option><option>MEDTRONIC</option></select>
+      <select class="flt" id="db-mec" onchange="renderDash()"><option value="">Todos los mecanismos</option><option>LICITACION</option><option>COMPRA AGIL</option><option>TRATO DIRECTO</option></select>
+      <select class="flt" id="db-est" onchange="renderDash()"><option value="">Todos los estados</option><option value="critico">Crítico (&gt;85%)</option><option value="por_vencer">Por vencer (&lt;90d)</option><option value="vigente">Vigente</option></select>
+      <button class="btn sm" onclick="resetFilt()"><i class="ti ti-refresh"></i>Limpiar</button>
+    </div>
+  </div>
+  <div id="db-alerts"></div>
+  <div id="db-flbl" style="display:none;margin-bottom:12px;font-size:12px;color:var(--tx2);background:var(--sf2);border:.5px solid var(--bd);border-radius:8px;padding:7px 12px"></div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px" id="db-kpis"></div>
+  <div class="sep"><div class="sep-ln"></div><div class="sep-lbl">📄 Avance por contrato</div><div class="sep-ln"></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px" id="db-cts"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+    <div class="card" style="margin-bottom:0"><div class="card-hd"><span class="card-ttl">Consumo por empresa</span></div><div id="db-bars"></div></div>
+    <div class="card" style="margin-bottom:0"><div class="card-hd"><span class="card-ttl">Consumo mensual c/IVA</span></div><div style="position:relative;height:180px"><canvas id="db-chart"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><span class="card-ttl">Últimos registros</span><button class="btn sm" onclick="go('consumos',document.querySelectorAll('.nav')[1])">Ver todos →</button></div>
+    <div class="tbl-w"><table><thead><tr><th style="width:85px">Fecha</th><th style="width:160px">Paciente</th><th style="width:80px">Empresa</th><th style="width:50px">Cant</th><th style="width:110px">Total c/IVA</th><th style="width:95px">Mecanismo</th><th style="width:150px">OC</th><th style="width:90px">RC</th></tr></thead><tbody id="db-recent"></tbody></table></div>
+  </div>
+</div>
+
+<!-- CONSUMOS -->
+<div id="pg-consumos" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <div><h1 style="font-size:20px;font-weight:500;margin-bottom:3px">Consumos</h1><p id="c-lbl" style="font-size:13px;color:var(--tx2)"></p></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" onclick="doCSV()"><i class="ti ti-file-spreadsheet"></i>CSV</button>
+      <button class="btn grn" onclick="doExcel()"><i class="ti ti-table-export"></i>Excel</button>
+    </div>
+  </div>
+  <div class="frow">
+    <div class="srch" style="flex:1;max-width:280px"><i class="ti ti-search"></i><input type="text" id="qc" placeholder="Paciente, RUN, OC..." oninput="renderCons()" style="width:100%;outline:none;border:none;background:transparent;color:var(--tx);font-family:inherit;font-size:13px"></div>
+    <select class="flt" id="fc-emp" onchange="renderCons()"><option value="">Todas las empresas</option><option>TERUMO</option><option>ARLAB</option><option>ABBOTT</option><option>MEDTRONIC</option></select>
+    <select class="flt" id="fc-mec" onchange="renderCons()"><option value="">Todos los mecanismos</option><option>LICITACION</option><option>COMPRA AGIL</option><option>TRATO DIRECTO</option></select>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="tbl-w"><table style="table-layout:fixed;width:100%"><thead><tr>
+      <th style="width:85px">Fecha Cx</th><th style="width:78px">Solicitud</th><th style="width:85px">RUN</th>
+      <th style="width:155px">Paciente</th><th style="width:80px">Empresa</th><th style="width:48px">Cant</th>
+      <th style="width:105px">Total c/IVA</th><th style="width:90px">Mecanismo</th>
+      <th style="width:145px">OC</th><th style="width:145px">RC</th>
+    </tr></thead><tbody id="c-rows"></tbody></table></div>
+    <div id="c-pag" style="display:none;justify-content:space-between;align-items:center;padding:10px 14px;border-top:.5px solid var(--bd);font-size:12px;color:var(--tx2)"></div>
+  </div>
+</div>
+
+<!-- CONTRATOS -->
+<div id="pg-contratos" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <div><h1 style="font-size:20px;font-weight:500;margin-bottom:3px">Contratos</h1><p style="font-size:13px;color:var(--tx2)">Licitaciones, compras ágiles y tratos directos</p></div>
+    <button class="btn pri" onclick="go('nuevo-contrato',document.querySelectorAll('.nav')[3])"><i class="ti ti-file-plus"></i>Nuevo contrato</button>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px" id="ct-kpis"></div>
+  <div class="alert as">✅ Saldos calculados automáticamente. Los consumos se leen desde Google Sheets.</div>
+  <div id="ct-list" style="margin-top:12px"></div>
+</div>
+
+<!-- NUEVO CONTRATO -->
+<div id="pg-nuevo-contrato" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <div><h1 style="font-size:20px;font-weight:500;margin-bottom:3px" id="nc-h">Nuevo contrato</h1><p style="font-size:13px;color:var(--tx2)">Registra una licitación, compra ágil o trato directo</p></div>
+    <button class="btn" onclick="go('contratos',document.querySelectorAll('.nav')[2])"><i class="ti ti-arrow-left"></i>Volver</button>
+  </div>
+  <div class="alert aw" style="margin-bottom:14px">⚠️ Los contratos se guardan localmente en el navegador. Para sincronizarlos con Google Sheets, agrega una hoja llamada <strong>CONTRATOS</strong> a tu planilla.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-hd"><span class="card-ttl">Datos generales</span></div>
+        <div class="fg2">
+          <div class="fg"><div class="fl">Mecanismo *</div><select class="fi" id="nc-mec" onchange="ncPrev()"><option value="">— Seleccionar —</option><option value="LICITACION">Licitación</option><option value="COMPRA AGIL">Compra ágil</option><option value="TRATO DIRECTO">Trato directo</option></select><div id="ne-mec" style="font-size:11px;color:#A32D2D;display:none">Requerido</div></div>
+          <div class="fg"><div class="fl">Empresa *</div><input class="fi" type="text" id="nc-emp" placeholder="Ej: TERUMO" oninput="ncPrev()"><div id="ne-emp" style="font-size:11px;color:#A32D2D;display:none">Requerido</div></div>
+        </div>
+        <div class="fg2">
+          <div class="fg"><div class="fl">ID Licitación</div><input class="fi" type="text" id="nc-lit" placeholder="1422824-51-LR25" oninput="ncPrev()"></div>
+          <div class="fg"><div class="fl">Adj. c/IVA *</div><input class="fi" type="number" id="nc-adj" placeholder="392700000" min="0" oninput="ncPrev()"><div id="ne-adj" style="font-size:11px;color:#A32D2D;display:none">Requerido</div></div>
+        </div>
+        <div class="fg2">
+          <div class="fg"><div class="fl">Fecha inicio</div><input class="fi" type="date" id="nc-ini" oninput="ncPrev()"></div>
+          <div class="fg"><div class="fl">Vencimiento</div><input class="fi" type="date" id="nc-venc" oninput="ncPrev()"><div style="font-size:10.5px;color:var(--tx2);margin-top:3px">Vacío = hasta agotar saldo</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-hd"><span class="card-ttl">Insumos del contrato</span><button class="btn sm pri" onclick="ncAddIns()"><i class="ti ti-plus"></i>Agregar insumo</button></div>
+        <div id="nc-ins-list"></div>
+        <div id="ne-ins" style="font-size:11px;color:#A32D2D;display:none;margin-top:6px">Al menos un insumo completo</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn" style="flex:1;justify-content:center" onclick="ncReset()"><i class="ti ti-refresh"></i>Limpiar</button>
+        <button class="btn pri" style="flex:2;justify-content:center" onclick="ncSave()"><i class="ti ti-check"></i><span id="nc-btn">Guardar contrato</span></button>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px;border:1.5px dashed var(--bd2)">
+        <div style="font-size:11px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px">Vista previa</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <div style="width:38px;height:38px;border-radius:10px;background:var(--gr50);display:flex;align-items:center;justify-content:center;font-size:20px">📄</div>
+          <div><div style="font-weight:500;font-size:15px" id="pv-emp">—</div><div style="font-size:12px;color:var(--tx2)" id="pv-mec">—</div></div>
+          <div style="margin-left:auto;text-align:right"><div style="font-size:13px;font-weight:500;color:var(--gr)" id="pv-adj">—</div><div style="font-size:10px;color:var(--tx2)">Adj. c/IVA</div></div>
+        </div>
+        <div style="font-size:12px;color:var(--tx2);display:grid;gap:4px">
+          <div>ID: <span id="pv-lit" style="font-family:monospace">—</span></div>
+          <div>Vigencia: <span id="pv-ini">—</span> → <span id="pv-venc">—</span></div>
+          <div id="pv-ins-wrap" style="margin-top:6px"></div>
+        </div>
+      </div>
+      <div class="card" style="padding:0">
+        <div style="padding:12px 16px;border-bottom:.5px solid var(--bd);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11.5px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em">Contratos registrados</span>
+          <span id="nc-cnt" style="font-size:12px;color:var(--tx2)"></span>
+        </div>
+        <div id="nc-list" style="max-height:340px;overflow-y:auto;padding:10px 12px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROVEEDORES -->
+<div id="pg-proveedores" class="page">
+  <div style="margin-bottom:16px"><h1 style="font-size:20px;font-weight:500;margin-bottom:3px">Proveedores</h1><p style="font-size:13px;color:var(--tx2)">Resumen por empresa</p></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px" id="pv-grid"></div>
+</div>
+
+<!-- REPORTES -->
+<div id="pg-reportes" class="page">
+  <div style="margin-bottom:16px"><h1 style="font-size:20px;font-weight:500;margin-bottom:3px">Reportes</h1></div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px" id="rp-kpis"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+    <div class="card" style="margin-bottom:0"><div class="card-hd"><span class="card-ttl">Por empresa</span></div><div style="position:relative;height:220px"><canvas id="rp-pie"></canvas></div><div id="rp-leg" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px"></div></div>
+    <div class="card" style="margin-bottom:0"><div class="card-hd"><span class="card-ttl">Mensual c/IVA</span></div><div style="position:relative;height:220px"><canvas id="rp-mes"></canvas></div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px"><div class="card-hd"><span class="card-ttl">Top 10 pacientes</span></div><div style="position:relative;height:360px"><canvas id="rp-top"></canvas></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="card" style="margin-bottom:0"><div class="card-hd"><span class="card-ttl">Resumen financiero</span></div><div id="rp-fin"></div></div>
+    <div class="card" style="margin-bottom:0"><div class="card-hd"><span class="card-ttl">Métricas</span></div><div id="rp-op"></div></div>
+  </div>
+</div>
+
+<!-- LICITACIONES -->
+<div id="pg-licitaciones" class="page">
+  <div style="margin-bottom:16px"><h1 style="font-size:20px;font-weight:500;margin-bottom:3px">Licitaciones</h1><p style="font-size:13px;color:var(--tx2)">ID: 1422824-51-LR25 · TERUMO y ARLAB</p></div>
+  <div class="frow">
+    <div class="srch" style="max-width:280px"><i class="ti ti-search"></i><input type="text" id="ql" placeholder="Buscar..." oninput="renderLicit()" style="outline:none;border:none;background:transparent;color:var(--tx);font-family:inherit;font-size:13px;width:200px"></div>
+    <select class="flt" id="fl-emp" onchange="renderLicit()"><option value="">Todas</option><option>TERUMO</option><option>ARLAB</option></select>
+  </div>
+  <div class="card" style="padding:0"><div class="tbl-w"><table style="table-layout:fixed;width:100%"><thead><tr><th style="width:85px">Fecha Cx</th><th style="width:80px">Solicitud</th><th style="width:165px">Paciente</th><th style="width:80px">Empresa</th><th style="width:48px">Cant</th><th style="width:108px">Total c/IVA</th><th style="width:150px">OC</th><th style="width:155px">RC</th></tr></thead><tbody id="l-rows"></tbody></table></div></div>
+</div>
+
+<!-- COMPRA ÁGIL -->
+<div id="pg-compraagil" class="page">
+  <div style="margin-bottom:16px"><h1 style="font-size:20px;font-weight:500;margin-bottom:3px">Compra ágil</h1></div>
+  <div class="frow">
+    <div class="srch" style="max-width:280px"><i class="ti ti-search"></i><input type="text" id="qa" placeholder="Buscar..." oninput="renderAgil()" style="outline:none;border:none;background:transparent;color:var(--tx);font-family:inherit;font-size:13px;width:200px"></div>
+    <select class="flt" id="fa-emp" onchange="renderAgil()"><option value="">Todas</option><option>ABBOTT</option><option>MEDTRONIC</option></select>
+  </div>
+  <div class="card" style="padding:0"><div class="tbl-w"><table style="table-layout:fixed;width:100%"><thead><tr><th style="width:85px">Fecha Cx</th><th style="width:90px">Solicitud</th><th style="width:165px">Paciente</th><th style="width:80px">Empresa</th><th style="width:48px">Cant</th><th style="width:108px">Total c/IVA</th><th style="width:150px">OC</th><th style="width:155px">RC</th></tr></thead><tbody id="a-rows"></tbody></table></div></div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<!-- CONFIRM -->
+<div class="cbg" id="c-bg">
+  <div class="cbox">
+    <div style="font-size:15px;font-weight:500;margin-bottom:9px">Confirmar eliminación</div>
+    <div style="font-size:13px;color:var(--tx2);margin-bottom:18px" id="c-msg">¿Estás seguro?</div>
+    <div style="display:flex;gap:9px;justify-content:flex-end">
+      <button class="btn" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn dan" onclick="doDel()"><i class="ti ti-trash"></i>Eliminar</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+<script>
+'use strict'
+
+// ── CONFIGURACIÓN GOOGLE SHEETS ──────────────────────
+var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx5jghiHAcaqfHlPTceWUtcSFM7MNRA2v-JpFfl1D-iu5XgsKQ4QzZkVKCrZF6LCAD02g/exec'
+var SHEET_ID = '17MYhRMzNupuMOnO1AT__KjaWOhXf0i2kW2k4BZ-TpGg'
+var SHEETS   = ['LICITACIONES','COMPRA AGIL','TRATO DIRECTO']
+var AUTO_REFRESH_MS = 60000  // sincronizar cada 60 segundos
+
+// ── CONTRATOS (locales) ──────────────────────────────
+let contratos=[
+{id:'ct-1',empresa:'TERUMO',mec:'LICITACION',licit:'1422824-51-LR25',adj:392700000,ini:'2026-03-06',venc:'2027-09-06',insumos:[{codigo:'222P2040',desc:'STENT MEDICADO CON ALTA CAPACIDAD DE EXPANSION',vunit:550000}],codigo:'222P2040',desc:'STENT MEDICADO CON ALTA CAPACIDAD DE EXPANSION',vunit:550000,oc:''},
+{id:'ct-2',empresa:'ARLAB',mec:'LICITACION',licit:'1422824-51-LR25',adj:184450000,ini:'2026-03-06',venc:'2027-09-06',insumos:[{codigo:'222P1692',desc:'STENT MEDICADO DE STRUTS FINOS',vunit:620000}],codigo:'222P1692',desc:'STENT MEDICADO DE STRUTS FINOS',vunit:620000,oc:''},
+{id:'ct-3',empresa:'ABBOTT',mec:'COMPRA AGIL',licit:'1422824-946-COT26',adj:5997600,ini:'2026-05-14',venc:null,insumos:[{codigo:'222P1160',desc:'BALÓN DE POST DILATACIÓN CORONARIO NO COMPLACIENTE',vunit:63000}],codigo:'222P1160',desc:'BALÓN DE POST DILATACIÓN CORONARIO NO COMPLACIENTE',vunit:63000,oc:''},
+{id:'ct-4',empresa:'MEDTRONIC',mec:'COMPRA AGIL',licit:'1422824-313-COT26',adj:6149325,ini:'2026-02-24',venc:null,insumos:[{codigo:'222P1140',desc:'BALON DE PRE DILATACION CORONARIO SEMICOMPLACIENTE',vunit:68900}],codigo:'222P1140',desc:'BALON DE PRE DILATACION CORONARIO SEMICOMPLACIENTE',vunit:68900,oc:''}
+]
+// ── ESTADO GLOBAL ────────────────────────────────────
+var records = []
+var cPage = 0, PER = 50
+var dCtIdx = null, eCtIdx = null, dMode = null
+var per = 'todos', dbChart = null, rpCharts = []
+var ncIns = [], ncInsId = 0
+var curPage = 'dashboard'
+var autoRefreshTimer = null
+
+// ── CONSTANTES ───────────────────────────────────────
+var EC  = {TERUMO:'#7F77DD',ARLAB:'#1D9E75',ABBOTT:'#D85A30',MEDTRONIC:'#BA7517'}
+var GR  = '#0F6E56', GRL = '#1D9E75', GR50 = '#E1F5EE', GR100 = '#9FE1CB'
+var BD  = new Date('1899-12-30')
+
+// ── UTILIDADES ───────────────────────────────────────
+function clp(n){return new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n||0)}
+function fmtM(n){return n>=1000000?'$'+(n/1000000).toFixed(1)+'M':clp(n)}
+function fd(s){if(!s)return'—';return new Date(s+'T12:00:00').toLocaleDateString('es-CL')}
+function dv(v){if(!v)return null;return Math.ceil((new Date(v)-new Date())/86400000)}
+function pc(p){return p>85?'#E24B4A':p>65?'#BA7517':GRL}
+function vb(v){
+  var d=dv(v)
+  if(d===null)return{l:'Hasta agotar saldo',c:'bPE',col:'var(--tx2)'}
+  if(d<0)return{l:'Vencido',c:'bVE',col:'#791F1F'}
+  if(d<=30)return{l:'Vence en '+d+'d',c:'bVC',col:'#633806'}
+  if(d<=90)return{l:d+' días',c:'bVC',col:'#27500A'}
+  return{l:fd(v),c:'bVI',col:GR}
+}
+function ctIns(c,i){i=i||0;if(c.insumos&&c.insumos[i])return c.insumos[i];return{codigo:c.codigo||'',desc:c.desc||'',vunit:c.vunit||0}}
+function byEmpMap(r){var m={};r.forEach(function(x){m[x.empresa]=(m[x.empresa]||0)+x.total});return m}
+function gv(id){var el=document.getElementById(id);return el?el.value:''}
+function eb(e){var c=EC[e]||'#888';return'<span class="badge" style="background:'+c+'22;color:'+c+'">'+e+'</span>'}
+function mb(m){var cls={LICITACION:'bL','COMPRA AGIL':'bCA','TRATO DIRECTO':'bTD'};return'<span class="badge '+(cls[m]||'bPE')+'">'+m+'</span>'}
+function rcCell(rc){return rc?'<span class="badge bOK" style="font-size:11px">'+rc+'</span>':'<span class="badge bPE">Pendiente</span>'}
+function toast(msg){
+  var t=document.createElement('div')
+  t.textContent=msg
+  t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0F6E56;color:#fff;padding:11px 22px;border-radius:10px;font-size:13px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.2);opacity:0;transition:opacity .15s'
+  document.body.appendChild(t)
+  requestAnimationFrame(function(){t.style.opacity='1'})
+  setTimeout(function(){t.style.opacity='0';setTimeout(function(){t.remove()},200)},2500)
+}
+
+// ── SINCRONIZACIÓN GOOGLE SHEETS ─────────────────────
+function setSyncStatus(state, msg){
+  var dot = document.getElementById('sync-dot')
+  var txt = document.getElementById('sync-msg')
+  if(dot){dot.className='sync-dot '+state}
+  if(txt) txt.textContent = msg
+}
+
+function parseCSVLine(line){
+  var result=[], cur='', inQ=false
+  for(var i=0;i<line.length;i++){
+    var ch=line[i]
+    if(ch==='"'){
+      if(inQ && line[i+1]==='"'){cur+='"';i++}
+      else inQ=!inQ
+    } else if(ch===','&&!inQ){result.push(cur.trim());cur=''}
+    else cur+=ch
+  }
+  result.push(cur.trim())
+  return result
+}
+
+function parseCSV(text){
+  var lines = text.split('\n').filter(function(l){return l.trim()})
+  var rows = []
+  for(var i=1;i<lines.length;i++){
+    var cols = parseCSVLine(lines[i])
+    if(cols.length < 2) continue
+    rows.push(cols)
+  }
+  return rows
+}
+
+function parseFecha(s){
+  // Formatos: DD/MM/YYYY o MM/DD/YYYY o YYYY-MM-DD
+  if(!s||s.trim()==='') return ''
+  s = s.replace(/"/g,'').trim()
+  // DD/MM/YYYY (formato chileno/español)
+  var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+  if(m) return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')
+  // YYYY-MM-DD
+  if(s.match(/^\d{4}-\d{2}-\d{2}$/)) return s
+  return s
+}
+
+function parseMonto(s){
+  if(!s||s.trim()==='') return 0
+  s = s.replace(/"/g,'').replace(/\$/g,'').replace(/\./g,'').replace(/,/g,'').trim()
+  return parseInt(s)||0
+}
+
+function rowToRecord(cols, mec){
+  // Columnas: A=FECHA_CIRUGIA B=SOLICITUD C=RUN D=PACIENTE E=MECANISMO F=ID G=EMPRESA H=CODIGO I=CANTIDAD J=DESCRIPCION K=VALOR_UNITARIO L=TOTAL_NETO M=TOTAL_CON_IVA N=FECHA_OC O=OC P=RC
+  var empresa = (cols[6]||'').replace(/"/g,'').trim()
+  var paciente = (cols[3]||'').replace(/"/g,'').trim()
+  if(!empresa || !paciente) return null
+  if(empresa==='ANGIONAUTIX') return null
+  var cant = parseInt((cols[8]||'0').replace(/"/g,''))||0
+  if(cant===0) return null
+  var fechaStr = parseFecha((cols[0]||'').replace(/"/g,'').trim())
+  var fechaISO = fechaStr
+  var vunit = parseMonto(cols[10])
+  var neto  = parseMonto(cols[11])
+  var total = parseMonto(cols[12])
+  // Si total está vacío pero tenemos neto y vunit, calcular
+  if(!total && neto) total = Math.round(neto*1.19)
+  if(!neto && vunit && cant) neto = vunit*cant
+  if(!total && neto) total = Math.round(neto*1.19)
+  return {
+    fechaISO: fechaISO,
+    solicitud: (cols[1]||'').replace(/"/g,'').trim(),
+    run:       (cols[2]||'').replace(/"/g,'').trim(),
+    paciente:  paciente,
+    mec:       mec,
+    empresa:   empresa,
+    codigo:    (cols[7]||'').replace(/"/g,'').trim(),
+    cantidad:  cant,
+    vunit:     vunit,
+    neto:      neto,
+    total:     total,
+    oc:        (cols[14]||'').replace(/"/g,'').trim(),
+    rc:        (cols[15]||'').replace(/"/g,'').trim()
+  }
+}
+
+// Apps Script API — sin restricciones CORS
+function fetchSheet(sheetName){
+  var url = APPS_SCRIPT_URL + '?sheet=' + encodeURIComponent(sheetName)
+  return fetch(url)
+    .then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status)
+      return r.json()
+    })
+    .then(function(data){
+      if(data.error) throw new Error(data.error)
+      var BD0 = new Date('1899-12-30')
+      return (data.rows || []).map(function(row){
+        var fechaCx = 0
+        if(row.fecha){
+          var d = new Date(row.fecha + 'T12:00:00')
+          if(!isNaN(d)) fechaCx = Math.round((d - BD0) / 86400000)
+        }
+        return {
+          fechaCx:  fechaCx,
+          fechaISO: row.fecha || '',
+          solicitud:row.solicitud || '',
+          run:      row.run || '',
+          paciente: row.paciente || '',
+          mec:      row.mec || sheetName,
+          empresa:  row.empresa || '',
+          codigo:   row.codigo || '',
+          cantidad: Number(row.cantidad) || 0,
+          vunit:    Number(row.vunit) || 0,
+          neto:     Number(row.neto) || 0,
+          total:    Number(row.total) || 0,
+          oc:       row.oc || '',
+          rc:       row.rc || ''
+        }
+      })
+    })
+}
+
+function syncNow(){
+  setSyncStatus('loading','Cargando desde Google Sheets...')
+  var btn = document.getElementById('sync-btn')
+  if(btn) btn.disabled = true
+
+  var promises = SHEETS.map(function(s){return fetchSheet(s)})
+
+  Promise.all(promises).then(function(results){
+    var all = []
+    results.forEach(function(recs){all = all.concat(recs)})
+
+    // Convertir fecha ISO a serial Excel para compatibilidad con código existente
+    var BD0 = new Date('1899-12-30')
+    all.forEach(function(r){
+      if(r.fechaISO){
+        var d = new Date(r.fechaISO+'T12:00:00')
+        r.fechaCx = isNaN(d)?0:Math.round((d-BD0)/86400000)
+      } else {
+        r.fechaCx = 0
+      }
+    })
+
+    records = all
+    document.getElementById('nb-c').textContent = records.length
+
+    var now = new Date()
+    var t = now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+    document.getElementById('sync-time').textContent = 'Última actualización: '+t
+    setSyncStatus('ok','Datos actualizados · '+records.length+' registros desde Google Sheets')
+    if(btn) btn.disabled = false
+
+    rpCharts.forEach(function(ch){ch.destroy()});rpCharts=[]
+    if(dbChart){dbChart.destroy();dbChart=null}
+    refresh()
+  }).catch(function(err){
+    setSyncStatus('err','Error al conectar con Google Sheets: '+err.message)
+    if(btn) btn.disabled = false
+    console.error(err)
+  })
+}
+
+function startAutoRefresh(){
+  if(autoRefreshTimer) clearInterval(autoRefreshTimer)
+  autoRefreshTimer = setInterval(syncNow, AUTO_REFRESH_MS)
+}
+
+// ── FILTROS DASHBOARD ────────────────────────────────
+function setPer(p){
+  per=p
+  ;['todos','mes','30d','90d'].forEach(function(x){var el=document.getElementById('pp-'+x);if(el)el.classList.toggle('on',x===p)})
+  renderDash()
+}
+function resetFilt(){
+  per='todos'
+  ;['todos','mes','30d','90d'].forEach(function(x){var el=document.getElementById('pp-'+x);if(el)el.classList.toggle('on',x==='todos')})
+  ;['db-emp','db-mec','db-est'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=''})
+  renderDash()
+}
+function filtRecs(){
+  var fE=gv('db-emp'),fM=gv('db-mec'),now=new Date(),cut=null
+  if(per==='mes')cut=new Date(now.getFullYear(),now.getMonth(),1)
+  if(per==='30d')cut=new Date(now-30*86400000)
+  if(per==='90d')cut=new Date(now-90*86400000)
+  return records.filter(function(r){
+    if(fE&&r.empresa!==fE)return false
+    if(fM&&r.mec!==fM)return false
+    if(cut&&r.fechaCx){var d=new Date(BD.getTime()+r.fechaCx*86400000);if(d<cut)return false}
+    return true
+  })
+}
+function filtCts(){
+  var fE=gv('db-emp'),fS=gv('db-est'),bem=byEmpMap(records)
+  return contratos.filter(function(c){
+    if(fE&&c.empresa!==fE)return false
+    if(!fS)return true
+    var cons=bem[c.empresa]||0,pct=c.adj?cons/c.adj*100:0,d=dv(c.venc)
+    if(fS==='critico')return pct>85
+    if(fS==='por_vencer')return d!==null&&d>=0&&d<=90
+    if(fS==='vigente')return pct<=85&&(d===null||d>90)
+    return true
+  })
+}
+
+// ── FORMATEAR FECHA ──────────────────────────────────
+function s2d(n){
+  if(!n)return'—'
+  var d=new Date(BD.getTime()+n*86400000)
+  return d.toLocaleDateString('es-CL')
+}
+function s2iso(n){if(!n)return'';return new Date(BD.getTime()+n*86400000).toISOString().slice(0,10)}
+
+// ── DASHBOARD ────────────────────────────────────────
+function renderDash(){
+  if(!records.length){
+    document.getElementById('db-kpis').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--tx2)"><i class="ti ti-cloud-off" style="font-size:40px;display:block;margin-bottom:10px"></i>Sin datos. Haz clic en <strong>Sincronizar</strong> para cargar desde Google Sheets.</div>'
+    document.getElementById('db-cts').innerHTML=''
+    return
+  }
+  var recs=filtRecs(),cts=filtCts()
+  var bemAll=byEmpMap(records),bemFilt=byEmpMap(recs)
+  var tot=recs.reduce(function(a,r){return a+r.total},0)
+  var uds=recs.reduce(function(a,r){return a+r.cantidad},0)
+  var pacs=(function(){var s=new Set();recs.forEach(function(r){if(r.run)s.add(r.run)});return s.size})()
+  var rcP=recs.filter(function(r){return !r.rc}).length
+  var tadj=contratos.reduce(function(a,c){return a+c.adj},0)
+  var tcons=Object.values(bemAll).reduce(function(a,v){return a+v},0)
+  var saldo=tadj-tcons
+
+  // Filtro label
+  var parts=[],pLbl={mes:'Este mes','30d':'Últimos 30 días','90d':'Últimos 90 días'}
+  if(per!=='todos')parts.push(pLbl[per])
+  var fE=gv('db-emp'),fM=gv('db-mec'),fS=gv('db-est')
+  if(fE)parts.push(fE);if(fM)parts.push(fM);if(fS)parts.push(fS)
+  var lbl=document.getElementById('db-flbl')
+  if(lbl){if(parts.length){lbl.style.display='block';lbl.innerHTML='<i class="ti ti-filter" style="font-size:12px"></i> Filtros: <strong>'+parts.join(' · ')+'</strong> — '+recs.length+' registros'}else lbl.style.display='none'}
+
+  // Alertas
+  var aEl=document.getElementById('db-alerts')
+  if(aEl){
+    aEl.innerHTML=contratos.filter(function(c){
+      var cons=bemAll[c.empresa]||0,pct=c.adj?cons/c.adj*100:0,d=dv(c.venc)
+      return pct>85||(d!==null&&d>=0&&d<30)
+    }).map(function(c){
+      var cons=bemAll[c.empresa]||0,pct=c.adj?Math.round(cons/c.adj*100):0,sd=c.adj-cons,d=dv(c.venc)
+      var tipo=pct>95?'ae':'aw',icon=pct>95?'🚨':'⚠️'
+      var msg=icon+' <strong>'+c.empresa+'</strong>: '
+      if(pct>85)msg+='Saldo crítico — '+pct+'% consumido · Saldo: '+clp(sd)
+      if(d!==null&&d<30)msg+=' · Vence en '+d+' días'
+      return'<div class="alert '+tipo+'">'+msg+'</div>'
+    }).join('')
+  }
+
+  // KPIs
+  var sc=saldo<0?'#791F1F':tcons/Math.max(tadj,1)>0.8?'#BA7517':GR
+  document.getElementById('db-kpis').innerHTML=[
+    {icon:'💰',lbl:'Consumo total c/IVA',val:clp(tot),sub:recs.length+' registros · '+uds+' unidades'},
+    {icon:'💳',lbl:'Saldo global disponible',val:clp(saldo),sub:'de '+clp(tadj)+' adjudicado',col:sc},
+    {icon:'📦',lbl:'Unidades utilizadas',val:uds,sub:pacs+' pacientes únicos'},
+    {icon:'⏳',lbl:'RC pendientes',val:rcP,sub:'de '+recs.length+' registros',col:rcP>5?'#BA7517':GR,warn:rcP>5}
+  ].map(function(k){
+    return'<div class="kpi-m" style="'+(k.warn?'border-left-color:#BA7517':'')+'"><div class="kpi-m-lbl">'+(k.warn?'<span style="color:#633806">':'')+k.icon+' '+k.lbl+(k.warn?'</span>':'')+'</div><div class="kpi-m-val" style="'+(k.col?'color:'+k.col:'')+'">'+ k.val +'</div><div class="kpi-m-sub">'+ k.sub +'</div></div>'
+  }).join('')
+
+  // KPIs contratos
+  document.getElementById('db-cts').innerHTML=cts.map(function(c){
+    var consT=bemAll[c.empresa]||0,consF=bemFilt[c.empresa]||0
+    var pct=c.adj?Math.min(100,Math.round(consT/c.adj*100)):0
+    var sd=c.adj-consT
+    var udsT=records.filter(function(r){return r.empresa===c.empresa}).reduce(function(a,r){return a+r.cantidad},0)
+    var udsF=recs.filter(function(r){return r.empresa===c.empresa}).reduce(function(a,r){return a+r.cantidad},0)
+    var fc=pc(pct),sc2=sd<0?'#791F1F':pct>85?'#A32D2D':GR
+    var vbr=vb(c.venc),esFilt=(per!=='todos')
+    var pLbl2={mes:'Este mes','30d':'Últimos 30 días','90d':'Últimos 90 días'}
+    return'<div class="kpi-ct" style="border-top:3px solid '+(EC[c.empresa]||'#888')+'">'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">'
+        +'<div style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:'+(EC[c.empresa]||'#888')+'"></span>'
+        +'<div><div style="font-weight:500;font-size:14px">'+c.empresa+'</div><div style="font-size:11px;color:var(--tx2)">'+c.mec+'</div><div style="font-size:10.5px;color:var(--tx3);font-family:monospace">'+(c.licit||'—')+'</div></div></div>'
+        +'<div style="text-align:right"><div style="font-size:15px;font-weight:500;color:'+sc2+'">'+clp(sd)+'</div><div style="font-size:10px;color:var(--tx2)">Saldo c/IVA</div></div>'
+      +'</div>'
+      +(esFilt?'<div style="background:var(--sf2);border-radius:7px;padding:6px 10px;margin-bottom:8px;font-size:11px;color:var(--tx2);display:flex;justify-content:space-between"><span>📅 '+(pLbl2[per]||'')+'</span><span style="font-weight:500;color:var(--tx)">'+clp(consF)+' · '+udsF+' uds</span></div>':'')
+      +'<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--tx2)">Consumido: <strong style="color:var(--tx)">'+clp(consT)+'</strong></span><span style="font-weight:600;color:'+fc+'">'+pct+'%</span></div>'
+      +'<div class="prog"><div class="prog-f" style="width:'+pct+'%;background:'+fc+'"></div></div>'
+      +'<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--tx2);margin-top:3px"><span>Adj: '+clp(c.adj)+'</span><span>'+udsT+' uds</span></div></div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:.5px solid var(--bd)"><span style="font-size:11px;color:var(--tx2)">Inicio: '+fd(c.ini)+'</span><span style="font-size:11px;font-weight:500;color:'+vbr.col+'">'+vbr.l+'</span></div>'
+    +'</div>'
+  }).join('')
+
+  // Barras empresa
+  var barArr=Object.entries(bemFilt).sort(function(a,b){return b[1]-a[1]})
+  var maxE=barArr.reduce(function(a,e){return Math.max(a,e[1])},1)
+  document.getElementById('db-bars').innerHTML=barArr.length
+    ?barArr.map(function(e){var k=e[0],v=e[1];return'<div class="bar-item"><div class="bar-row"><span><span class="dot" style="background:'+(EC[k]||'#888')+'"></span>'+k+'</span><span>'+clp(v)+'</span></div><div class="hbar"><div class="hbar-f" style="width:'+Math.round(v/maxE*100)+'%;background:'+(EC[k]||'#888')+'"></div></div></div>'}).join('')
+    :'<div style="text-align:center;padding:20px;color:var(--tx2)">Sin datos</div>'
+
+  // Gráfico mensual
+  var mMap={}
+  recs.forEach(function(r){
+    if(!r.fechaCx)return
+    var d=new Date(BD.getTime()+r.fechaCx*86400000)
+    var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')
+    mMap[k]=(mMap[k]||0)+r.total
+  })
+  var months=Object.keys(mMap).sort()
+  var ctx=document.getElementById('db-chart')
+  if(ctx){
+    if(dbChart){dbChart.destroy();dbChart=null}
+    if(months.length){
+      dbChart=new Chart(ctx,{type:'bar',data:{labels:months.map(function(m){return m.slice(5)+'/'+m.slice(2,4)}),datasets:[{data:months.map(function(k){return mMap[k]}),backgroundColor:GR100,borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return clp(c.raw)}}}},scales:{x:{ticks:{font:{size:11}}},y:{ticks:{callback:fmtM,font:{size:11}}}}}})
+    }
+  }
+
+  // Últimos registros
+  var rec=[].concat(recs).sort(function(a,b){return b.fechaCx-a.fechaCx}).slice(0,8)
+  document.getElementById('db-recent').innerHTML=rec.length
+    ?rec.map(function(r){return'<tr class="dr"><td>'+s2d(r.fechaCx)+'</td><td title="'+r.paciente+'">'+r.paciente+'</td><td>'+eb(r.empresa)+'</td><td style="text-align:center">'+r.cantidad+'</td><td>'+clp(r.total)+'</td><td>'+mb(r.mec)+'</td><td style="font-size:11.5px">'+r.oc+'</td><td>'+rcCell(r.rc)+'</td></tr>'}).join('')
+    :'<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--tx2)">Sin registros</td></tr>'
+}
+
+// ── CONSUMOS ─────────────────────────────────────────
+function filtCons(){
+  var q=(gv('qc')||'').toLowerCase(),fE=gv('fc-emp'),fM=gv('fc-mec')
+  return records.filter(function(r){
+    if(fE&&r.empresa!==fE)return false
+    if(fM&&r.mec!==fM)return false
+    if(q&&!(r.paciente+r.run+r.oc+(r.rc||'')+r.solicitud).toLowerCase().includes(q))return false
+    return true
+  })
+}
+function renderCons(){
+  var list=filtCons(),pg=list.slice(cPage*PER,(cPage+1)*PER)
+  var tot=list.reduce(function(a,r){return a+r.total},0)
+  var lbl=document.getElementById('c-lbl')
+  if(lbl)lbl.textContent=list.length+' registros · '+clp(tot)+' total c/IVA'
+  document.getElementById('c-rows').innerHTML=pg.length
+    ?pg.map(function(r){return'<tr class="dr"><td>'+s2d(r.fechaCx)+'</td><td>'+(r.solicitud||'—')+'</td><td style="font-size:11.5px;font-family:monospace">'+(r.run||'—')+'</td><td title="'+r.paciente+'">'+r.paciente+'</td><td>'+eb(r.empresa)+'</td><td style="text-align:center">'+r.cantidad+'</td><td>'+clp(r.total)+'</td><td>'+mb(r.mec)+'</td><td style="font-size:11.5px">'+r.oc+'</td><td>'+rcCell(r.rc)+'</td></tr>'}).join('')
+    :'<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--tx2)">Sin registros</td></tr>'
+  var pag=document.getElementById('c-pag')
+  if(list.length>PER){pag.style.display='flex';pag.innerHTML='<span>Mostrando '+(cPage*PER+1)+'–'+Math.min((cPage+1)*PER,list.length)+' de '+list.length+'</span><div style="display:flex;gap:7px"><button class="btn sm" '+(cPage===0?'disabled':'')+' onclick="cPage--;renderCons()">← Ant.</button><button class="btn sm" '+((cPage+1)*PER>=list.length?'disabled':'')+' onclick="cPage++;renderCons()">Sig. →</button></div>'}
+  else pag.style.display='none'
+}
+
+// ── CONTRATOS ────────────────────────────────────────
+function renderCts(){
+  var bem=byEmpMap(records)
+  var tadj=contratos.reduce(function(a,c){return a+c.adj},0)
+  var tcons=Object.values(bem).reduce(function(a,v){return a+v},0)
+  document.getElementById('ct-kpis').innerHTML=[
+    {lbl:'Total adjudicado c/IVA',val:clp(tadj),sub:contratos.length+' contratos'},
+    {lbl:'Saldo global disponible',val:clp(tadj-tcons),sub:Math.round(tcons/Math.max(tadj,1)*100)+'% consumido',col:tcons/Math.max(tadj,1)>0.8?'#791F1F':GR}
+  ].map(function(k){return'<div class="card" style="margin-bottom:0"><div style="font-size:10.5px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">'+k.lbl+'</div><div style="font-size:22px;font-weight:500;'+(k.col?'color:'+k.col:'')+'">'+ k.val +'</div><div style="font-size:11.5px;color:var(--tx2);margin-top:4px">'+k.sub+'</div></div>'}).join('')
+
+  document.getElementById('ct-list').innerHTML=contratos.map(function(c,i){
+    var cons=bem[c.empresa]||0,pct=c.adj?Math.min(100,Math.round(cons/c.adj*100)):0,sd=c.adj-cons
+    var uds=records.filter(function(r){return r.empresa===c.empresa}).reduce(function(a,r){return a+r.cantidad},0)
+    var regs=records.filter(function(r){return r.empresa===c.empresa}).length
+    var fc=pc(pct),sc=sd<0?'#791F1F':pct>85?'#A32D2D':GR,vbr=vb(c.venc),ins0=ctIns(c,0)
+    var numIns=c.insumos?c.insumos.length:1
+    return'<div class="cc">'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">'
+        +'<div><div style="display:flex;align-items:center;gap:9px;margin-bottom:5px;flex-wrap:wrap"><span class="dot" style="background:'+(EC[c.empresa]||'#888')+'"></span><span style="font-weight:500;font-size:15px">'+c.empresa+'</span>'+mb(c.mec)+'</div>'
+        +'<div style="font-size:12.5px;color:var(--tx2)">'+(c.insumos?c.insumos.map(function(x){return x.desc}).join(' / '):c.desc||'')+'</div>'
+        +'<div style="font-size:11.5px;color:var(--tx3);margin-top:3px;font-family:monospace"><span style="font-family:sans-serif;font-size:10.5px">ID: </span>'+(c.licit||'—')+'</div></div>'
+        +'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0">'
+          +'<div style="text-align:right"><div style="font-size:17px;font-weight:500;color:'+sc+'">'+clp(sd)+'</div><div style="font-size:10.5px;color:var(--tx2)">Saldo disponible c/IVA</div></div>'
+          +'<div style="display:flex;gap:5px"><button class="btn sm" onclick="editCt('+i+')"><i class="ti ti-edit"></i>Editar</button><button class="btn sm dan" onclick="askDelCt('+i+')"><i class="ti ti-trash"></i></button></div>'
+        +'</div>'
+      +'</div>'
+      +'<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px"><span style="color:var(--tx2)">Consumido: <strong style="color:var(--tx)">'+clp(cons)+'</strong> c/IVA · <strong>'+uds+'</strong> uds</span><span style="font-weight:600;color:'+fc+'">'+pct+'%</span></div>'
+      +'<div class="prog"><div class="prog-f" style="width:'+pct+'%;background:'+fc+'"></div></div>'
+      +'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--tx2);margin-top:4px"><span>Adjudicado c/IVA: '+clp(c.adj)+'</span></div></div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">'
+        +'<div style="background:var(--gr50);border:.5px solid var(--gr100);border-radius:10px;padding:10px 14px"><div style="font-size:16px;font-weight:500;color:'+GR+'">'+clp(c.adj)+'</div><div style="font-size:10px;color:var(--gr-dk);text-transform:uppercase;letter-spacing:.04em;margin-top:3px">Monto adjudicado c/IVA</div></div>'
+        +'<div style="background:'+(sd<0?'var(--rbg)':pct>85?'var(--abg)':'var(--sf2)')+';border:.5px solid '+(sd<0?'var(--rbd)':pct>85?'var(--abd)':'var(--bd)')+';border-radius:10px;padding:10px 14px"><div style="font-size:16px;font-weight:500;color:'+sc+'">'+clp(sd)+'</div><div style="font-size:10px;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em;margin-top:3px">Saldo disponible c/IVA</div></div>'
+      +'</div>'
+      +'<div class="cc-stats">'+[{v:regs,l:'Registros'},{v:uds,l:'Unidades'},{v:numIns+' insumo'+(numIns>1?'s':''),l:'Insumos'},{v:clp(ins0.vunit),l:'P.unit neto'}].map(function(s){return'<div><div class="cc-v">'+s.v+'</div><div class="cc-l">'+s.l+'</div></div>'}).join('')+'</div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:.5px solid var(--bd)"><div style="font-size:11.5px;color:var(--tx2)">Inicio: '+fd(c.ini)+' — Vence: <strong style="color:var(--tx)">'+(c.venc?fd(c.venc):'Hasta agotar saldo')+'</strong></div><span class="badge '+vbr.c+'">'+vbr.l+'</span></div>'
+    +'</div>'
+  }).join('')
+  document.getElementById('nb-ct').textContent=contratos.length
+}
+
+// ── NUEVO CONTRATO ───────────────────────────────────
+function ncAddIns(datos){var id=++ncInsId;ncIns.push(datos||{id:id,codigo:'',desc:'',vunit:''});renderNcIns()}
+function ncRemIns(id){ncIns=ncIns.filter(function(x){return x.id!==id});renderNcIns();ncPrev()}
+function ncInsChg(id,field,val){var ins=ncIns.find(function(x){return x.id===id});if(!ins)return;ins[field]=val;if(field==='vunit'){var el=document.getElementById('ni-iva-'+id);if(el)el.textContent=val?clp(Math.round(parseFloat(val)*1.19)):'—'}ncPrev()}
+function renderNcIns(){
+  var el=document.getElementById('nc-ins-list');if(!el)return
+  if(!ncIns.length){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--tx2);font-size:13px;border:1.5px dashed var(--bd);border-radius:9px">Sin insumos — haz clic en <strong>+ Agregar insumo</strong></div>';return}
+  el.innerHTML=ncIns.map(function(ins,idx){
+    var vIva=ins.vunit?clp(Math.round(parseFloat(ins.vunit)*1.19)):'—'
+    return'<div class="ins-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:11px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em">Insumo '+(idx+1)+'</span><button class="ibt del" onclick="ncRemIns('+ins.id+')" title="Eliminar"><i class="ti ti-trash"></i></button></div>'
+      +'<div class="fg2"><div class="fg"><div class="fl">Código *</div><input class="fi" type="text" placeholder="222P2040" value="'+ins.codigo+'" oninput="ncInsChg('+ins.id+',&quot;codigo&quot;,this.value)"></div><div class="fg"><div class="fl">Precio neto *</div><input class="fi" type="number" placeholder="550000" min="0" value="'+(ins.vunit||'')+'" oninput="ncInsChg('+ins.id+',&quot;vunit&quot;,this.value)"></div></div>'
+      +'<div class="fg" style="margin-bottom:8px"><div class="fl">Descripción *</div><input class="fi" type="text" placeholder="Nombre del insumo" value="'+ins.desc+'" oninput="ncInsChg('+ins.id+',&quot;desc&quot;,this.value)"></div>'
+      +'<div style="font-size:11px;color:var(--tx2)">c/IVA: <strong id="ni-iva-'+ins.id+'">'+vIva+'</strong></div></div>'
+  }).join('')
+}
+function ncPrev(){
+  var adj=parseFloat(gv('nc-adj'))||0
+  document.getElementById('pv-emp').textContent=gv('nc-emp')||'—'
+  document.getElementById('pv-mec').textContent=gv('nc-mec')||'—'
+  document.getElementById('pv-lit').textContent=gv('nc-lit')||'—'
+  document.getElementById('pv-adj').textContent=adj?clp(adj):'—'
+  document.getElementById('pv-ini').textContent=fd(gv('nc-ini'))
+  document.getElementById('pv-venc').textContent=fd(gv('nc-venc'))||'Hasta agotar saldo'
+  var wrap=document.getElementById('pv-ins-wrap')
+  if(wrap&&ncIns.length){wrap.innerHTML='<div style="border-top:.5px solid var(--bd);padding-top:8px;margin-top:4px">'+ncIns.map(function(ins){return'<div style="font-size:11.5px;margin-bottom:2px"><strong>'+(ins.codigo||'—')+'</strong> · '+(ins.desc.slice(0,35)||'')+'</div>'}).join('')+'</div>'}else if(wrap)wrap.innerHTML=''
+}
+function ncReset(){
+  ;['nc-mec','nc-emp','nc-lit','nc-adj','nc-ini','nc-venc'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=''})
+  ncIns=[];ncInsId=0;renderNcIns()
+  document.getElementById('nc-h').textContent='Nuevo contrato'
+  document.getElementById('nc-btn').textContent='Guardar contrato'
+  ;['ne-mec','ne-emp','ne-adj','ne-ins'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none'})
+  eCtIdx=null;ncPrev()
+}
+function editCt(i){
+  var c=contratos[i];eCtIdx=i
+  document.getElementById('nc-mec').value=c.mec
+  document.getElementById('nc-emp').value=c.empresa
+  document.getElementById('nc-lit').value=c.licit||''
+  document.getElementById('nc-adj').value=c.adj
+  document.getElementById('nc-ini').value=c.ini||''
+  document.getElementById('nc-venc').value=c.venc||''
+  ncIns=[];ncInsId=0
+  var src=c.insumos&&c.insumos.length?c.insumos:[{codigo:c.codigo||'',desc:c.desc||'',vunit:c.vunit||0}]
+  src.forEach(function(ins){ncIns.push({id:++ncInsId,codigo:ins.codigo,desc:ins.desc,vunit:ins.vunit})})
+  renderNcIns()
+  document.getElementById('nc-h').textContent='Editar contrato'
+  document.getElementById('nc-btn').textContent='Actualizar contrato'
+  ncPrev();go('nuevo-contrato',document.querySelectorAll('.nav')[3])
+}
+function renderNcList(){
+  var el=document.getElementById('nc-list'),cnt=document.getElementById('nc-cnt')
+  if(cnt)cnt.textContent=contratos.length+' contratos'
+  if(!el)return
+  el.innerHTML=contratos.map(function(c,i){
+    var vbr=vb(c.venc),nIns=(c.insumos&&c.insumos.length)?c.insumos.length:1
+    var mecCls={LICITACION:'bL','COMPRA AGIL':'bCA','TRATO DIRECTO':'bTD'}
+    return'<div style="padding:10px 12px;border:.5px solid var(--bd);border-radius:10px;margin-bottom:8px;background:var(--sf)"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px"><div><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="font-weight:500;font-size:13px">'+c.empresa+'</span><span class="badge '+(mecCls[c.mec]||'bPE')+'" style="font-size:10px">'+c.mec+'</span><span class="badge bVI" style="font-size:10px">'+nIns+' ins</span></div><div style="font-size:10px;color:var(--tx3);font-family:monospace;margin-top:2px">'+(c.licit||'—')+'</div></div><div style="display:flex;gap:4px"><button class="ibt" onclick="editCt('+i+')" title="Editar"><i class="ti ti-edit"></i></button><button class="ibt del" onclick="askDelCt('+i+')" title="Eliminar"><i class="ti ti-trash"></i></button></div></div><div style="font-size:11px;color:var(--tx2)">Adj: '+clp(c.adj)+' · Vence: '+(c.venc?fd(c.venc):'Hasta agotar saldo')+'</div></div>'
+  }).join('')||'<div style="text-align:center;padding:24px;color:var(--tx2)">Sin contratos</div>'
+}
+function ncSave(){
+  var ok=true
+  ;[{id:'nc-mec',e:'ne-mec'},{id:'nc-emp',e:'ne-emp'},{id:'nc-adj',e:'ne-adj'}].forEach(function(f){var el=document.getElementById(f.id),ee=document.getElementById(f.e);if(!el.value){if(ee)ee.style.display='block';ok=false}else{if(ee)ee.style.display='none'}})
+  var valid=ncIns.filter(function(x){return x.codigo&&x.desc&&x.vunit})
+  var ei=document.getElementById('ne-ins')
+  if(!valid.length){if(ei)ei.style.display='block';ok=false}else{if(ei)ei.style.display='none'}
+  if(!ok)return
+  var ct={id:eCtIdx!==null?contratos[eCtIdx].id:'ct-'+Date.now(),empresa:gv('nc-emp').trim().toUpperCase(),mec:gv('nc-mec'),licit:gv('nc-lit').trim(),adj:parseFloat(gv('nc-adj'))||0,ini:gv('nc-ini')||null,venc:gv('nc-venc')||null,insumos:valid.map(function(x){return{codigo:x.codigo.trim().toUpperCase(),desc:x.desc.trim().toUpperCase(),vunit:parseFloat(x.vunit)||0}}),codigo:valid[0].codigo.trim().toUpperCase(),desc:valid[0].desc.trim().toUpperCase(),vunit:parseFloat(valid[0].vunit)||0,oc:''}
+  if(eCtIdx!==null)contratos[eCtIdx]=ct;else contratos.push(ct)
+  eCtIdx=null;document.getElementById('nc-h').textContent='Nuevo contrato';document.getElementById('nc-btn').textContent='Guardar contrato'
+  ncReset();renderNcList();document.getElementById('nb-ct').textContent=contratos.length
+  toast('✅ Contrato guardado con '+valid.length+' insumo'+(valid.length>1?'s':''))
+}
+function askDelCt(i){dCtIdx=i;dMode='contrato';document.getElementById('c-msg').textContent='¿Eliminar el contrato de '+contratos[i].empresa+'?';document.getElementById('c-bg').classList.add('on')}
+
+// ── PROVEEDORES ──────────────────────────────────────
+function renderProv(){
+  var bem={}
+  records.forEach(function(r){if(!bem[r.empresa])bem[r.empresa]={neto:0,total:0,cant:0,reg:0,pacs:new Set()};bem[r.empresa].neto+=r.neto;bem[r.empresa].total+=r.total;bem[r.empresa].cant+=r.cantidad;bem[r.empresa].reg++;if(r.run)bem[r.empresa].pacs.add(r.run)})
+  var icons={TERUMO:'ti-stethoscope',ARLAB:'ti-activity',ABBOTT:'ti-heart-rate-monitor',MEDTRONIC:'ti-pulse'}
+  var emps=Array.from(new Set(contratos.map(function(c){return c.empresa})))
+  document.getElementById('pv-grid').innerHTML=emps.map(function(emp){
+    var c=contratos.find(function(x){return x.empresa===emp})||{}
+    var s=bem[emp]||{neto:0,total:0,cant:0,reg:0,pacs:new Set()}
+    var color=EC[emp]||'#888'
+    return'<div class="card"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:.5px solid var(--bd)"><div style="width:44px;height:44px;border-radius:12px;background:'+color+'18;display:flex;align-items:center;justify-content:center"><i class="ti '+(icons[emp]||'ti-building')+'" style="font-size:22px;color:'+color+'"></i></div><div><div style="font-weight:500;font-size:16px">'+emp+'</div><div style="font-size:12px;color:var(--tx2)">'+(c.mec||'—')+'</div></div><div style="margin-left:auto;text-align:right"><div style="font-weight:500;font-size:14px;color:'+color+'">'+clp(s.total)+'</div><div style="font-size:11px;color:var(--tx2)">Total c/IVA</div></div></div>'
+      +'<div class="stat-g" style="margin-bottom:14px"><div class="stat-b"><div class="stat-v">'+clp(s.neto)+'</div><div class="stat-l">Consumo neto</div></div><div class="stat-b"><div class="stat-v">'+s.cant+'</div><div class="stat-l">Unidades</div></div><div class="stat-b"><div class="stat-v">'+s.reg+'</div><div class="stat-l">Registros</div></div><div class="stat-b"><div class="stat-v">'+s.pacs.size+'</div><div class="stat-l">Pacientes únicos</div></div></div>'
+      +'<div style="font-size:12px;color:var(--tx2);display:grid;gap:4px;padding-top:10px;border-top:.5px solid var(--bd)"><div><span style="color:var(--tx3)">ID mecanismo:</span> <strong style="font-family:monospace;color:var(--tx)">'+(c.licit||'—')+'</strong></div><div><span style="color:var(--tx3)">Precio unitario:</span> '+clp(c.vunit||0)+' neto · '+clp(Math.round((c.vunit||0)*1.19))+' c/IVA</div><div><span style="color:var(--tx3)">Vence:</span> '+(c.venc?fd(c.venc):'Hasta agotar saldo')+'</div></div></div>'
+  }).join('')
+}
+
+// ── LICITACIONES / COMPRA ÁGIL ───────────────────────
+function renderLicit(){
+  var q=(gv('ql')||'').toLowerCase(),fE=gv('fl-emp')
+  var list=records.filter(function(r){return r.mec==='LICITACION'&&(!fE||r.empresa===fE)&&(!q||(r.paciente+r.solicitud+r.oc).toLowerCase().includes(q))})
+  document.getElementById('l-rows').innerHTML=list.map(function(r){return'<tr class="dr"><td>'+s2d(r.fechaCx)+'</td><td>'+r.solicitud+'</td><td title="'+r.paciente+'">'+r.paciente+'</td><td>'+eb(r.empresa)+'</td><td style="text-align:center">'+r.cantidad+'</td><td>'+clp(r.total)+'</td><td style="font-size:11.5px">'+r.oc+'</td><td>'+rcCell(r.rc)+'</td></tr>'}).join('')||'<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--tx2)">Sin registros</td></tr>'
+}
+function renderAgil(){
+  var q=(gv('qa')||'').toLowerCase(),fE=gv('fa-emp')
+  var list=records.filter(function(r){return r.mec==='COMPRA AGIL'&&(!fE||r.empresa===fE)&&(!q||(r.paciente+r.solicitud+r.oc).toLowerCase().includes(q))})
+  document.getElementById('a-rows').innerHTML=list.map(function(r){return'<tr class="dr"><td>'+s2d(r.fechaCx)+'</td><td>'+r.solicitud+'</td><td title="'+r.paciente+'">'+r.paciente+'</td><td>'+eb(r.empresa)+'</td><td style="text-align:center">'+r.cantidad+'</td><td>'+clp(r.total)+'</td><td style="font-size:11.5px">'+r.oc+'</td><td>'+rcCell(r.rc)+'</td></tr>'}).join('')||'<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--tx2)">Sin registros</td></tr>'
+}
+
+// ── REPORTES ─────────────────────────────────────────
+function renderRep(){
+  var tot=records.reduce(function(a,r){return a+r.total},0)
+  var uds=records.reduce(function(a,r){return a+r.cantidad},0)
+  var pacs=(function(){var s=new Set();records.forEach(function(r){if(r.run)s.add(r.run)});return s.size})()
+  var rcP=records.filter(function(r){return !r.rc}).length
+  document.getElementById('rp-kpis').innerHTML=[{lbl:'Total c/IVA',val:clp(tot),sub:records.length+' registros'},{lbl:'Unidades',val:uds,sub:'Dispositivos'},{lbl:'Pacientes únicos',val:pacs,sub:'Por RUN'},{lbl:'RC pendientes',val:rcP,sub:'Sin RC',col:rcP>5?'#BA7517':GR}].map(function(k){return'<div class="card" style="margin-bottom:0"><div style="font-size:10.5px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">'+k.lbl+'</div><div style="font-size:22px;font-weight:500;'+(k.col?'color:'+k.col:'')+'">'+ k.val +'</div><div style="font-size:11.5px;color:var(--tx2);margin-top:4px">'+k.sub+'</div></div>'}).join('')
+  rpCharts.forEach(function(ch){ch.destroy()});rpCharts=[]
+  var bem=byEmpMap(records),eL=Object.keys(bem),eV=Object.values(bem),eC=eL.map(function(k){return EC[k]||'#888'})
+  var totE=eV.reduce(function(a,v){return a+v},0)
+  rpCharts.push(new Chart(document.getElementById('rp-pie'),{type:'doughnut',data:{labels:eL,datasets:[{data:eV,backgroundColor:eC,borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.label+': '+clp(c.raw)}}}}}}))
+  document.getElementById('rp-leg').innerHTML=eL.map(function(k,i){return'<span style="display:flex;align-items:center;gap:5px"><span style="width:11px;height:11px;border-radius:3px;background:'+eC[i]+'"></span>'+k+' '+Math.round(eV[i]/totE*100)+'%</span>'}).join('')
+  var mMap={}
+  records.forEach(function(r){if(!r.fechaCx)return;var d=new Date(BD.getTime()+r.fechaCx*86400000);var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');mMap[k]=(mMap[k]||0)+r.total})
+  var months=Object.keys(mMap).sort()
+  rpCharts.push(new Chart(document.getElementById('rp-mes'),{type:'bar',data:{labels:months.map(function(m){return m.slice(5)+'/'+m.slice(2,4)}),datasets:[{data:months.map(function(k){return mMap[k]}),backgroundColor:GR100,borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return clp(c.raw)}}}},scales:{x:{ticks:{font:{size:11}}},y:{ticks:{callback:fmtM,font:{size:11}}}}}}))
+  var pMap={}
+  records.forEach(function(r){if(!r.run||r.paciente==='BODEGA DE INSUMOS')return;pMap[r.paciente]=(pMap[r.paciente]||0)+r.total})
+  var top=Object.entries(pMap).sort(function(a,b){return b[1]-a[1]}).slice(0,10).map(function(e){return{n:e[0].split(' ').slice(0,2).join(' '),v:e[1]}})
+  rpCharts.push(new Chart(document.getElementById('rp-top'),{type:'bar',data:{labels:top.map(function(x){return x.n}),datasets:[{data:top.map(function(x){return x.v}),backgroundColor:GR50,borderColor:GR100,borderWidth:1,borderRadius:[0,5,5,0]}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return clp(c.raw)}}}},scales:{x:{ticks:{callback:fmtM,font:{size:11}}},y:{ticks:{font:{size:12}}}}}}))
+  var totN=records.reduce(function(a,r){return a+r.neto},0)
+  document.getElementById('rp-fin').innerHTML='<div class="stat-g"><div class="stat-b"><div class="stat-v">'+clp(totN)+'</div><div class="stat-l">Neto</div></div><div class="stat-b"><div class="stat-v">'+clp(tot-totN)+'</div><div class="stat-l">IVA 19%</div></div><div class="stat-b" style="background:'+GR50+';border:.5px solid '+GR100+'"><div class="stat-v" style="color:'+GR+'">'+clp(tot)+'</div><div class="stat-l">Total c/IVA</div></div><div class="stat-b"><div class="stat-v">'+clp(Math.round(tot/Math.max(records.length,1)))+'</div><div class="stat-l">Promedio/reg</div></div></div>'
+  var st=records.filter(function(r){return r.empresa==='TERUMO'||r.empresa==='ARLAB'}).reduce(function(a,r){return a+r.cantidad},0)
+  var ba=records.filter(function(r){return r.empresa==='ABBOTT'||r.empresa==='MEDTRONIC'}).reduce(function(a,r){return a+r.cantidad},0)
+  document.getElementById('rp-op').innerHTML='<div class="stat-g"><div class="stat-b"><div class="stat-v">'+st+'</div><div class="stat-l">Stents</div></div><div class="stat-b"><div class="stat-v">'+ba+'</div><div class="stat-l">Balones</div></div><div class="stat-b"><div class="stat-v">'+rcP+'</div><div class="stat-l">RC pendientes</div></div><div class="stat-b"><div class="stat-v">'+records.length+'</div><div class="stat-l">Total registros</div></div></div>'
+}
+
+// ── NAVEGACIÓN ───────────────────────────────────────
+var TITLES={dashboard:'Dashboard general',consumos:'Consumos',contratos:'Contratos','nuevo-contrato':'Nuevo contrato',proveedores:'Proveedores',reportes:'Reportes y estadísticas',licitaciones:'Licitaciones · 1422824-51-LR25',compraagil:'Compra ágil'}
+function go(pg,el){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on')})
+  document.querySelectorAll('.nav').forEach(function(n){n.classList.remove('on')})
+  var p=document.getElementById('pg-'+pg);if(p)p.classList.add('on')
+  if(el)el.classList.add('on')
+  document.getElementById('pg-title').textContent=TITLES[pg]||pg
+  curPage=pg
+  if(pg==='dashboard')renderDash()
+  else if(pg==='consumos'){cPage=0;renderCons()}
+  else if(pg==='contratos')renderCts()
+  else if(pg==='nuevo-contrato')renderNcList()
+  else if(pg==='proveedores')renderProv()
+  else if(pg==='licitaciones')renderLicit()
+  else if(pg==='compraagil')renderAgil()
+  else if(pg==='reportes')renderRep()
+}
+function gSearch(v){if(!v)return;go('consumos',document.querySelectorAll('.nav')[1]);setTimeout(function(){var el=document.getElementById('qc');if(el){el.value=v;renderCons()}},50)}
+function refresh(){
+  rpCharts.forEach(function(ch){ch.destroy()});rpCharts=[]
+  if(dbChart){dbChart.destroy();dbChart=null}
+  var pg=curPage
+  if(pg==='dashboard')renderDash()
+  else if(pg==='consumos')renderCons()
+  else if(pg==='contratos')renderCts()
+  else if(pg==='licitaciones')renderLicit()
+  else if(pg==='compraagil')renderAgil()
+  else if(pg==='reportes')renderRep()
+}
+
+// ── ELIMINAR CONTRATO ────────────────────────────────
+function askDelCt(i){dCtIdx=i;dMode='contrato';document.getElementById('c-msg').textContent='¿Eliminar el contrato de '+contratos[i].empresa+'? Los consumos en Google Sheets NO se eliminan.';document.getElementById('c-bg').classList.add('on')}
+function closeConfirm(){document.getElementById('c-bg').classList.remove('on');dCtIdx=null;dMode=null}
+function doDel(){
+  if(dMode==='contrato'&&dCtIdx!==null){contratos.splice(dCtIdx,1);document.getElementById('nb-ct').textContent=contratos.length;closeConfirm();renderCts();renderNcList()}
+}
+
+// ── EXPORTAR ─────────────────────────────────────────
+function doCSV(){
+  var h=['Fecha Cx','Solicitud','RUN','Paciente','Mecanismo','Empresa','Código','Cant','V.Unit neto','Total neto','Total c/IVA','OC','RC']
+  var rows=records.map(function(r){return[s2d(r.fechaCx),r.solicitud,r.run,r.paciente,r.mec,r.empresa,r.codigo,r.cantidad,r.vunit,r.neto,r.total,r.oc,r.rc||''].map(function(v){return'"'+String(v||'').replace(/"/g,'""')+'"'}).join(';')})
+  var csv='\uFEFF'+[h.join(';')].concat(rows).join('\n')
+  var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='consumos_'+new Date().toISOString().slice(0,10)+'.csv';a.click()
+}
+function doExcel(){
+  if(typeof XLSX==='undefined'){alert('Librería Excel no disponible');return}
+  var hC=['Fecha Cx','Solicitud','RUN','Paciente','Mecanismo','Empresa','Código','Cant','V.Unit neto','Total neto','Total c/IVA','OC','RC']
+  var rC=records.map(function(r){return[s2d(r.fechaCx),r.solicitud,r.run,r.paciente,r.mec,r.empresa,r.codigo,r.cantidad,r.vunit,r.neto,r.total,r.oc,r.rc||'']})
+  var wsC=XLSX.utils.aoa_to_sheet([hC].concat(rC))
+  wsC['!cols']=[{wch:12},{wch:10},{wch:13},{wch:30},{wch:14},{wch:12},{wch:10},{wch:8},{wch:12},{wch:14},{wch:14},{wch:22},{wch:28}]
+  var bem=byEmpMap(records)
+  var hCT=['Empresa','Mecanismo','ID Licitación','Adjudicado c/IVA','Consumido c/IVA','Saldo c/IVA','% Usado','Vencimiento']
+  var rCT=contratos.map(function(c){var cons=bem[c.empresa]||0,sd=c.adj-cons,pct=c.adj?Math.round(cons/c.adj*100):0;return[c.empresa,c.mec,c.licit||'',c.adj,cons,sd,pct+'%',c.venc?fd(c.venc):'Hasta agotar saldo']})
+  var wsCT=XLSX.utils.aoa_to_sheet([hCT].concat(rCT))
+  var wb=XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb,wsC,'Consumos')
+  XLSX.utils.book_append_sheet(wb,wsCT,'Contratos')
+  XLSX.writeFile(wb,'ERP_Angiografia_'+new Date().toISOString().slice(0,10)+'.xlsx')
+}
+
+// ── MODO OSCURO ──────────────────────────────────────
+function toggleDark(){
+  var isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+  var newTheme = isDark ? 'light' : 'dark'
+  document.documentElement.setAttribute('data-theme', newTheme)
+  var icon = document.getElementById('dark-icon')
+  if(icon) icon.className = isDark ? 'ti ti-moon' : 'ti ti-sun'
+  try{ localStorage.setItem('erp-theme', newTheme) }catch(e){}
+}
+function initTheme(){
+  var saved = ''
+  try{ saved = localStorage.getItem('erp-theme')||'' }catch(e){}
+  // Si no hay preferencia guardada, detectar preferencia del sistema
+  if(!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){
+    saved = 'dark'
+  }
+  if(saved === 'dark'){
+    document.documentElement.setAttribute('data-theme','dark')
+    var icon = document.getElementById('dark-icon')
+    if(icon) icon.className = 'ti ti-sun'
+  }
+}
+
+// ── INIT ─────────────────────────────────────────────
+initTheme()
+renderNcIns()
+syncNow()
+startAutoRefresh()
+</script>
+</body>
+</html>
